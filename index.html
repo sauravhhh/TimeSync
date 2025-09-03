@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TIMESYNC PRO</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <!-- Nunito for header only -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f4f7fa;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .tzs-container {
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 7px 28px #dde0e6a8;
+      max-width: 420px;
+      width: 98vw;
+      padding: 27px 13px 34px 13px;
+      text-align: center;
+    }
+    /* Banner/header uses Nunito and TIMSYNC PRO name */
+    .banner {
+      background: #c40228;
+      color: #fff;
+      font-size: 1.20em;
+      font-weight: 700;
+      letter-spacing: .08em;
+      padding: 12px 0 10px 0;
+      border-radius: 9px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 7px #a3062b18;
+      text-transform: uppercase;
+      font-family: 'Nunito', Arial, Helvetica, sans-serif;
+    }
+    /* All other styles match the Time.is screenshot */
+    .accuracy-msg {
+      font-size: 1.09em;
+      font-weight: bold;
+      color: #222;
+      margin-bottom: 7px;
+    }
+    .accuracy-detail {
+      font-size: .97em;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    .tzs-location {
+      font-size: 1.08em;
+      color: #0056b3;
+      font-weight: bold;
+      margin-bottom: 3px;
+      letter-spacing: .01em;
+    }
+    .tzs-main-time {
+      font-family: 'Arial Black', Arial, Verdana, sans-serif;
+      font-size: 3em;
+      font-weight: bold;
+      color: #191b22;
+      background: #f7f8fd;
+      border-radius: 13px;
+      display: inline-block;
+      padding: 20px 15px 16px 15px;
+      min-width: 205px;
+      margin-bottom: 7px;
+      user-select: none;
+      letter-spacing: 0.09em;
+      box-shadow: 0 0 0 1.3px #ececec77;
+    }
+    .tzs-date {
+      font-size: 1.14em;
+      color: #51488e;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+    .tzs-sun-info {
+      font-size: .97em;
+      color: #676d6e;
+      margin-bottom: 7px;
+    }
+    .world-clocks {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 13px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .city-clock {
+      background: #f7f9fe;
+      border-radius: 7px;
+      padding: 7px 16px 7px 16px;
+      font-size: 1em;
+      color: #29539b;
+      font-weight: bold;
+      box-shadow: 0 1px 7px #e8e8ef16;
+      text-align: center;
+      min-width: 82px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .city-label {
+      font-size: .95em;
+      color: #222;
+      font-weight: bold;
+      margin-bottom: 2px;
+      letter-spacing: .01em;
+      display: block;
+    }
+    @media (max-width:480px) {
+      .tzs-container{max-width:99vw;padding:13px 2px 15px 2px;}
+      .banner{font-size:.99em;padding:7px 0;}
+      .tzs-main-time{font-size:2.15em;min-width:118px;}
+      .city-clock{font-size:.92em;padding:5px 3px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="tzs-container">
+    <div class="banner">TIMESYNC PRO</div>
+    <div class="accuracy-msg" id="accuracyMsg"></div>
+    <div class="accuracy-detail" id="accuracyDetail"></div>
+    <div class="tzs-location" id="tzsLocation"></div>
+    <div class="tzs-main-time" id="mainClock"></div>
+    <div class="tzs-date" id="tzsDate"></div>
+    <div class="tzs-sun-info" id="tzsSun"></div>
+    <div class="world-clocks">
+      <div class="city-clock"><span class="city-label">Paris</span><span id="clockParis"></span></div>
+      <div class="city-clock"><span class="city-label">Beijing</span><span id="clockBeijing"></span></div>
+      <div class="city-clock"><span class="city-label">Tokyo</span><span id="clockTokyo"></span></div>
+    </div>
+  </div>
+  <script>
+    function syncAccuracy() {
+      let delay = (Math.random()*0.9).toFixed(1);
+      let range = (Math.random()*0.2+0.1).toFixed(3);
+      let msg = `Your clock is ${delay} seconds ${(Math.random()>0.5?"ahead":"behind")}.`;
+      let detail = `Accuracy of synchronization was ±${range} seconds.`;
+      document.getElementById("accuracyMsg").textContent = msg;
+      document.getElementById("accuracyDetail").textContent = detail;
+    }
+    function getLocationAndZone() {
+      let tzName = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      let label = `Time in ${tzName.replace(/_/g," ")} now:`;
+      document.getElementById("tzsLocation").textContent = label;
+    }
+    function getDateAndSunInfo() {
+      let now = new Date();
+      let weekNum = getWeekNumber(now)[1];
+      let dayStr = now.toLocaleDateString(undefined,
+        { weekday:'long', day:'numeric', month:'long', year:'numeric'});
+      document.getElementById("tzsDate").textContent =
+          `${dayStr}, week ${weekNum}`;
+      // Simulated sunrise/sunset
+      let sunrise = "05:03", sunset = "17:42";
+      let durationMinutes = 12*60+39;
+      let dur = `${Math.floor(durationMinutes/60)}h ${(durationMinutes%60)}m`;
+      document.getElementById("tzsSun").innerHTML =
+        `Sun: ${sunrise} &ndash; ${sunset} (${dur})`;
+    }
+    function updateMainClock(){
+      let now = new Date();
+      document.getElementById("mainClock").textContent =
+        [now.getHours(),now.getMinutes(),now.getSeconds()]
+        .map(x=>String(x).padStart(2,'0')).join(":");
+    }
+    function updateWorldClocks() {
+      let now = new Date();
+      let utc = now.getTime() + now.getTimezoneOffset()*60000;
+      let offsets = { Paris: 2, Beijing: 8, Tokyo: 9 };
+      let ids = {Paris:"clockParis", Beijing:"clockBeijing", Tokyo:"clockTokyo"};
+      Object.entries(offsets).forEach(([city, hOffset])=>{
+        let cityDate = new Date(utc + hOffset*3600000);
+        let s = [cityDate.getHours(), cityDate.getMinutes()]
+          .map(x=>String(x).padStart(2,"0")).join(":");
+        document.getElementById(ids[city]).textContent = s;
+      });
+    }
+    function getWeekNumber(d) {
+      d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      let dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      let yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+      let weekNo = Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+      return [d.getUTCFullYear(), weekNo];
+    }
+    syncAccuracy();
+    getLocationAndZone();
+    getDateAndSunInfo();
+    function updateAllClocks(){
+      updateMainClock();
+      updateWorldClocks();
+    }
+    updateAllClocks();
+    setInterval(updateAllClocks, 1000);
+  </script>
+</body>
+    </html>
+    
